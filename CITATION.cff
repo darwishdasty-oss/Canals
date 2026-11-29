@@ -7,20 +7,19 @@ authors:
     orcid: "https://orcid.org/0009-0000-5689-2157"
     affiliation: "Sana'a University"
     email: "abbas74.hebah@gmail.com"
-version: 1.4.2
-date-released: 2026-11-08
+version: 1.4.3
+date-released: 2026-11-30
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.24041738"  # Zenodo version DOI (the citable DOI for the published v1.4.0 record)
-  - type: doi
-    value: "10.5281/zenodo.23427854"  # Zenodo concept DOI — auto-resolves to the newest version; publishing v1.4.1 mints the next version DOI
+    value: "10.5281/zenodo.23427854"  # Zenodo concept DOI - always resolves to the newest tagged version
 license: MIT
-repository-code: "https://github.com/darwishdasty-oss/Canals-"
+repository-code: "https://github.com/darwishdasty-oss/Canals"
 keywords:
   - open-channel flow
   - hydraulics
   - irrigation
   - hydraulic structures
   - hydraulic jump
+  - gradually varied flow
   - water hammer
-abstract: "Standalone Python 3 / PySide6 workbench for classical open-channel hydraulic design: optimal sections (Manning), hydraulic structures (gates, siphons, pressure breakers), regime earth-canal design (Lacey, Kennedy), gradually varied flow profiles, hydraulic jumps with USBR stilling-basin selection, and water-hammer screening. Ships a GUI, a JSON-emitting CLI, and an importable Python API under the MIT license. v1.4.1 corrects the Lacey velocity normalization, the regime-geometry root selection, and the Manning roughness handling in the earth-canal designer; results were verified against an independent 50-check campaign, and remaining limitations are tracked as GitHub issues."
+abstract: "Standalone Python 3 / PySide6 workbench for classical open-channel hydraulic design: optimal sections (Manning), hydraulic structures (gates, siphons, pressure breakers), regime earth-canal design (Lacey, Kennedy), gradually varied flow profiles, hydraulic jumps with USBR stilling-basin selection, and water-hammer screening. Ships a GUI, a JSON-emitting CLI, and an importable Python API under the MIT license. v1.4.3 adds downstream-control GVF support (control_location='downstream', CLI --control downstream): the boundary depth is imposed at the downstream end and the profile is integrated against the flow direction, yielding the canonical M1 backwater shape decaying upstream toward normal depth. Implementations are verified against an independent 50-check campaign, and remaining limitations are tracked as GitHub issues."

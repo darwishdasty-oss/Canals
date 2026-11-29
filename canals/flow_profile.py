@@ -298,15 +298,45 @@ class OpenChannelFlow:
         return [dydx]
     
     def calculate_water_surface_profile(self):
-        """حساب منحنى سطح الماء على طول القناة"""
+        """حساب منحنى سطح الماء على طول القناة
+
+        control_location:
+          'upstream'   : boundary depth imposed at x=0, integrated with the flow
+                         direction over [0, L] (drawdown-type setups).
+          'downstream' : boundary depth imposed at the DOWNSTREAM end x=L
+                         (e.g. the raised level of a downstream regulator);
+                         the GVF equation is integrated against the flow
+                         direction from x=L back to x=0, so a backwater (M1)
+                         profile extends upstream from the control and decays
+                         toward normal depth.
+        """
         y_initial = self.flow_params['y_initial']
         L = self.flow_params['L']
-        
+        control = self.flow_params.get('control_location', 'upstream')
+
         # عدد النقاط للحساب
         x_points = np.linspace(0, L, 500)
-        
+
         # حل المعادلة التفاضلية
         try:
+            if control == 'downstream':
+                # M1 backwater: start at the downstream control, integrate
+                # upstream (x decreasing), then restore ascending x order.
+                x_eval = x_points[::-1]
+                solution = solve_ivp(
+                    self.water_surface_profile_equation,
+                    [L, 0],
+                    [y_initial],
+                    t_eval=x_eval,
+                    method='RK45',
+                    rtol=1e-8,
+                    atol=1e-10
+                )
+                if solution.success:
+                    return solution.t[::-1], solution.y[0][::-1]
+                print("⚠️ تحذير: فشل حل معادلة سطح الماء")
+                return None, None
+
             solution = solve_ivp(
                 self.water_surface_profile_equation,
                 [0, L],
@@ -316,7 +346,7 @@ class OpenChannelFlow:
                 rtol=1e-8,
                 atol=1e-10
             )
-            
+
             if solution.success:
                 return solution.t, solution.y[0]
             else:

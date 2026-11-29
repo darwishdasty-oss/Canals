@@ -37,6 +37,7 @@ def cmd_flow_profile(args):
     ch.flow_params = {
         "Q": args.Q, "S0": args.S, "n": args.n,
         "y_initial": args.y0, "L": args.L,
+        "control_location": args.control,
     }
     yc = ch.calculate_critical_depth()
     yn = ch.calculate_normal_depth()
@@ -160,6 +161,9 @@ def main():
     p.add_argument("--n", type=float, default=0.015)
     p.add_argument("--y0", type=float, default=2.0)
     p.add_argument("--L", type=float, default=1000.0)
+    p.add_argument("--control", default="upstream", choices=["upstream", "downstream"],
+                   help="Where the boundary depth is imposed (downstream = M1 backwater "
+                        "control; integrated against the flow direction)")
     p.set_defaults(func=cmd_flow_profile)
 
     # hydraulic-jump
