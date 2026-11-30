@@ -16,9 +16,10 @@ Usage in any form:
 
 The button stays disabled until a result is set (call self.btn_report.set_result(r)).
 """
+
 from __future__ import annotations
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import QPushButton, QFileDialog, QMessageBox
+
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton
 
 
 class ReportButton(QPushButton):
@@ -31,12 +32,18 @@ class ReportButton(QPushButton):
     the PDF report.
     """
 
-    def __init__(self, form_name: str, inputs_getter=None, result_getter=None,
-                 extra_getter=None, parent=None):
+    def __init__(
+        self,
+        form_name: str,
+        inputs_getter=None,
+        result_getter=None,
+        extra_getter=None,
+        parent=None,
+    ):
         super().__init__("📄  Export Report (PDF)", parent)
         self.form_name = form_name
-        self._inputs_getter = inputs_getter or (lambda: {})
-        self._result_getter = result_getter or (lambda: {})
+        self._inputs_getter = inputs_getter or (dict)
+        self._result_getter = result_getter or (dict)
         self._extra_getter = extra_getter  # for hydraulic_jump (basin dict)
 
         self.setStyleSheet(
@@ -60,42 +67,55 @@ class ReportButton(QPushButton):
             inputs = self._cached_inputs
             result = self._cached_result
             if not inputs or not result:
-                QMessageBox.warning(self.parent(), "No Result",
-                                    "Run an analysis first, then click Export.")
+                QMessageBox.warning(
+                    self.parent(),
+                    "No Result",
+                    "Run an analysis first, then click Export.",
+                )
                 return
             path, _ = QFileDialog.getSaveFileName(
-                self.parent(), "Save Report",
-                f"{self.form_name}_report.pdf", "PDF files (*.pdf)")
+                self.parent(),
+                "Save Report",
+                f"{self.form_name}_report.pdf",
+                "PDF files (*.pdf)",
+            )
             if not path:
                 return
 
             # Late import to avoid circular dependency
             from canals.reports import (
-                report_open_channel, report_sluice_gate,
-                report_earth_canal_lacey, report_earth_canal_manning,
-                report_flow_profile, report_hydraulic_jump, report_water_hammer,
+                report_earth_canal_lacey,
+                report_earth_canal_manning,
+                report_flow_profile,
                 report_generic,
+                report_hydraulic_jump,
+                report_open_channel,
+                report_sluice_gate,
+                report_water_hammer,
             )
 
-            if self.form_name == 'open_channel':
+            if self.form_name == "open_channel":
                 report_open_channel(inputs, result, path)
-            elif self.form_name == 'sluice_gate':
+            elif self.form_name == "sluice_gate":
                 report_sluice_gate(inputs, result, path)
-            elif self.form_name == 'earth_canal_lacey':
+            elif self.form_name == "earth_canal_lacey":
                 report_earth_canal_lacey(inputs, result, path)
-            elif self.form_name == 'earth_canal_manning':
+            elif self.form_name == "earth_canal_manning":
                 report_earth_canal_manning(inputs, result, path)
-            elif self.form_name == 'flow_profile':
+            elif self.form_name == "flow_profile":
                 report_flow_profile(inputs, result, path)
-            elif self.form_name == 'hydraulic_jump':
+            elif self.form_name == "hydraulic_jump":
                 report_hydraulic_jump(inputs, result, self._cached_extra or {}, path)
-            elif self.form_name == 'water_hammer':
+            elif self.form_name == "water_hammer":
                 report_water_hammer(inputs, result, path)
             else:
                 report_generic(self.form_name, inputs, result, path)
 
-            QMessageBox.information(self.parent(), "Report Saved",
-                                    f"Report saved to:\n{path}\n\n"
-                                    "Contains your inputs + step-by-step solution.")
+            QMessageBox.information(
+                self.parent(),
+                "Report Saved",
+                f"Report saved to:\n{path}\n\n"
+                "Contains your inputs + step-by-step solution.",
+            )
         except Exception as e:
             QMessageBox.critical(self.parent(), "Report Error", str(e))

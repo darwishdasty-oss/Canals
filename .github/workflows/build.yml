@@ -69,7 +69,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: 'pip'
 
-      - run: pip install ruff black pyyaml
+      - run: pip install 'ruff==0.17.6' 'black==26.5.1' pyyaml
 
       - name: ruff check
         run: ruff check canals/ tests/ canals_mdi.py

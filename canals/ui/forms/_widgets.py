@@ -12,18 +12,25 @@ These widgets are designed so the user can enter any value, not constrained
 to preset limits. Validation is permissive: a bad value just shows a red
 border and uses the last-known good value.
 """
+
 from __future__ import annotations
-from typing import Optional, Callable, Any, List, Tuple
 
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import (QLineEdit, QLabel, QHBoxLayout, QVBoxLayout,
-                                QFormLayout, QFrame, QSizePolicy, QToolButton)
-from PySide6.QtCore import Qt, Signal
+import math
+from typing import Any
 
+from PySide6 import QtGui, QtWidgets
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QVBoxLayout,
+)
 
 # ---------------------------------------------------------------------------
 # Numeric line edit with validation
 # ---------------------------------------------------------------------------
+
 
 class NumericLineEdit(QLineEdit):
     """A QLineEdit that accepts any positive (or signed) numeric value.
@@ -32,10 +39,16 @@ class NumericLineEdit(QLineEdit):
     the field is highlighted in red, but the previous good value is kept
     internally so callers can fall back gracefully.
     """
+
     valueChanged = Signal(float)  # emitted whenever a valid value is entered
 
-    def __init__(self, default: float = 1.0, allow_negative: bool = False,
-                 decimals: int = 6, parent=None):
+    def __init__(
+        self,
+        default: float = 1.0,
+        allow_negative: bool = False,
+        decimals: int = 6,
+        parent=None,
+    ):
         super().__init__(parent)
         self._default = float(default)
         self._allow_negative = allow_negative
@@ -77,9 +90,11 @@ class NumericLineEdit(QLineEdit):
             self.valueChanged.emit(v)
         else:
             # Highlight as invalid but don't overwrite the last good value
-            self.setStyleSheet("QLineEdit { border: 2px solid #B8500A; background: #FFF5F5; }")
+            self.setStyleSheet(
+                "QLineEdit { border: 2px solid #B8500A; background: #FFF5F5; }"
+            )
 
-    def _safe_parse(self, text: str) -> Optional[float]:
+    def _safe_parse(self, text: str) -> float | None:
         try:
             t = text.strip()
             if not t:
@@ -87,9 +102,9 @@ class NumericLineEdit(QLineEdit):
             v = float(t)
             if not self._allow_negative and v < 0:
                 return None
-            if v != v:  # NaN
+            if math.isnan(v):  # NaN
                 return None
-            if v == float('inf') or v == float('-inf'):
+            if v == float("inf") or v == float("-inf"):
                 return None
             return v
         except (ValueError, TypeError):
@@ -100,17 +115,26 @@ class NumericLineEdit(QLineEdit):
 # Labeled input: label + line edit + unit
 # ---------------------------------------------------------------------------
 
+
 class LabeledInput(QtWidgets.QWidget):
     """A label + numeric line edit + unit suffix, stacked horizontally.
 
     Used as the standard input widget in the Canals forms. No min/max
     constraints: the user can enter any positive real number.
     """
+
     valueChanged = Signal(float)
 
-    def __init__(self, label: str, default: float = 1.0, unit: str = "",
-                 tooltip: str = "", allow_negative: bool = False,
-                 decimals: int = 6, parent=None):
+    def __init__(
+        self,
+        label: str,
+        default: float = 1.0,
+        unit: str = "",
+        tooltip: str = "",
+        allow_negative: bool = False,
+        decimals: int = 6,
+        parent=None,
+    ):
         super().__init__(parent)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 2, 0, 2)
@@ -121,8 +145,9 @@ class LabeledInput(QtWidgets.QWidget):
         self._lbl.setMaximumWidth(180)
         layout.addWidget(self._lbl)
 
-        self._edit = NumericLineEdit(default=default, allow_negative=allow_negative,
-                                      decimals=decimals)
+        self._edit = NumericLineEdit(
+            default=default, allow_negative=allow_negative, decimals=decimals
+        )
         layout.addWidget(self._edit)
 
         if unit:
@@ -151,6 +176,7 @@ class LabeledInput(QtWidgets.QWidget):
 # ---------------------------------------------------------------------------
 # Channel type selector
 # ---------------------------------------------------------------------------
+
 
 class ChannelTypeSelector(QtWidgets.QWidget):
     """A radio-button group for the 4 supported channel types."""
@@ -196,6 +222,7 @@ class ChannelTypeSelector(QtWidgets.QWidget):
 # Result table
 # ---------------------------------------------------------------------------
 
+
 class ResultTable(QtWidgets.QTableWidget):
     """A monospaced, read-only QTableWidget for showing computed results.
 
@@ -238,7 +265,7 @@ class ResultTable(QtWidgets.QTableWidget):
         self.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
 
-    def _flatten(self, d: dict, prefix: str = "") -> List[Tuple[str, Any]]:
+    def _flatten(self, d: dict, prefix: str = "") -> list[tuple[str, Any]]:
         out = []
         for k, v in d.items():
             key = f"{prefix}{k}" if not prefix else f"{prefix}/{k}"
@@ -263,6 +290,7 @@ class ResultTable(QtWidgets.QTableWidget):
 # ---------------------------------------------------------------------------
 # Section frame: a titled group box with a vertical layout
 # ---------------------------------------------------------------------------
+
 
 class SectionFrame(QtWidgets.QGroupBox):
     """A titled section frame with a vertical layout."""
