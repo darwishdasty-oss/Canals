@@ -15,25 +15,33 @@ Algorithms:
   - Froude number, area, wetted perimeter, hydraulic radius, top width
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
 import numpy as np
+from PySide6 import QtWidgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import matplotlib
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
 from canals.flow_profile import OpenChannelFlow
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea,
-                                QWidget, QLabel)
-from PySide6.QtCore import Qt
-import matplotlib
 matplotlib.use('Agg')
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 from ._report_helper import ReportButton
-from ._widgets import LabeledInput, ChannelTypeSelector, SectionFrame, ResultTable
+from ._widgets import LabeledInput, ResultTable, SectionFrame
 
 
 class FlowProfileForm(QtWidgets.QMdiSubWindow):
@@ -226,7 +234,6 @@ class FlowProfileForm(QtWidgets.QMdiSubWindow):
             yn = self.channel.calculate_normal_depth()
             n_pts = int(self.inp_n_points.value())
             # Force the channel's solver to use n_points
-            original = self.channel.calculate_water_surface_profile
             def _with_n():
                 import numpy as np
                 y0 = self.channel.flow_params["y_initial"]

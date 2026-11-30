@@ -2,8 +2,8 @@
 Run with: python -m unittest discover tests
 or:        python -m pytest tests/
 """
-import unittest
 import sys
+import unittest
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
@@ -139,14 +139,14 @@ class TestHydraulicJump(unittest.TestCase):
     """Tests for canals.hydraulic_jump — Bélanger + USBR basin."""
 
     def test_basic_jump(self):
-        from canals import HydraulicJumpInput, HydraulicJumpAnalyzer
+        from canals import HydraulicJumpAnalyzer, HydraulicJumpInput
         an = HydraulicJumpAnalyzer()
         # Use HydraulicJumpInput dataclass
         inp = HydraulicJumpInput(
             velocity_u1=8.0, depth_y1=0.5, width_b=5.0,
             slope=0.0, friction_coefficient=0.015, soil_type='rock',
         )
-        jump, basin = an.analyze_and_design(inp)
+        jump, _basin = an.analyze_and_design(inp)
         # jump is a HydraulicJumpResults object
         self.assertIsNotNone(jump)
         self.assertGreater(jump.depth_y2, 0.5)  # conjugate > upstream
@@ -156,7 +156,7 @@ class TestWaterHammer(unittest.TestCase):
     """Tests for canals.water_hammer — Korteweg + Joukowsky."""
 
     def test_wave_speed_steel(self):
-        from canals import PipeParameters, FluidProperties, WaterHammerAnalyzer
+        from canals import FluidProperties, PipeParameters, WaterHammerAnalyzer
         pipe = PipeParameters(
             length=1500, diameter=0.6, wall_thickness=0.012,
             elastic_modulus=200e9, poisson_ratio=0.30, yield_strength=400e6,
@@ -169,7 +169,7 @@ class TestWaterHammer(unittest.TestCase):
         self.assertLess(a, 1300)
 
     def test_joukowsky_pressure(self):
-        from canals import PipeParameters, FluidProperties, WaterHammerAnalyzer
+        from canals import FluidProperties, PipeParameters, WaterHammerAnalyzer
         pipe = PipeParameters(
             length=1500, diameter=0.6, wall_thickness=0.012,
             elastic_modulus=200e9, poisson_ratio=0.30, yield_strength=400e6,
@@ -189,8 +189,12 @@ class TestForms(unittest.TestCase):
 
     def test_forms_import(self):
         from canals.ui.forms import (
-            OpenChannelForm, StructuresForm, EarthCanalForm,
-            FlowProfileForm, HydraulicJumpForm, WaterHammerForm,
+            EarthCanalForm,
+            FlowProfileForm,
+            HydraulicJumpForm,
+            OpenChannelForm,
+            StructuresForm,
+            WaterHammerForm,
         )
         for cls in (OpenChannelForm, StructuresForm, EarthCanalForm,
                     FlowProfileForm, HydraulicJumpForm, WaterHammerForm):

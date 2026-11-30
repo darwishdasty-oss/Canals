@@ -22,34 +22,62 @@ Port: Abbas A. Hebah, 8 June 2026
 """
 __version__ = "1.4.3"
 
-from .open_channel import (
-    ChannelType, FlowRegime, ChannelGeometry, FlowParameters,
-    HydraulicTheories, AdvancedChannelDesigner
-)
-from .structures import (
-    GateDesigner, SiphonDesigner, PressureBreakerDesigner,
-    HydraulicStructuresSystem
-)
 from .earth_canal import EarthCanalDesigner
 from .flow_profile import OpenChannelFlow
 from .hydraulic_jump import (
-    JumpType, BasinType, HydraulicJumpInput, HydraulicJumpResults,
-    StillingBasinDesign, HydraulicJumpCalculator, StillingBasinDesigner,
-    HydraulicJumpAnalyzer
+    BasinType,
+    HydraulicJumpAnalyzer,
+    HydraulicJumpCalculator,
+    HydraulicJumpInput,
+    HydraulicJumpResults,
+    JumpType,
+    StillingBasinDesign,
+    StillingBasinDesigner,
+)
+from .open_channel import (
+    AdvancedChannelDesigner,
+    ChannelGeometry,
+    ChannelType,
+    FlowParameters,
+    FlowRegime,
+    HydraulicTheories,
+)
+from .structures import (
+    GateDesigner,
+    HydraulicStructuresSystem,
+    PressureBreakerDesigner,
+    SiphonDesigner,
 )
 from .water_hammer import (
-    PipeMaterial, PipeParameters, FluidProperties, WaterHammerAnalyzer
+    FluidProperties,
+    PipeMaterial,
+    PipeParameters,
+    WaterHammerAnalyzer,
 )
 
 __all__ = [
-    "ChannelType", "FlowRegime", "ChannelGeometry", "FlowParameters",
-    "HydraulicTheories", "AdvancedChannelDesigner",
-    "GateDesigner", "SiphonDesigner", "PressureBreakerDesigner",
-    "HydraulicStructuresSystem",
+    "AdvancedChannelDesigner",
+    "BasinType",
+    "ChannelGeometry",
+    "ChannelType",
     "EarthCanalDesigner",
-    "OpenChannelFlow",
-    "JumpType", "BasinType", "HydraulicJumpInput", "HydraulicJumpResults",
-    "StillingBasinDesign", "HydraulicJumpCalculator", "StillingBasinDesigner",
+    "FlowParameters",
+    "FlowRegime",
+    "FluidProperties",
+    "GateDesigner",
     "HydraulicJumpAnalyzer",
-    "PipeMaterial", "PipeParameters", "FluidProperties", "WaterHammerAnalyzer",
+    "HydraulicJumpCalculator",
+    "HydraulicJumpInput",
+    "HydraulicJumpResults",
+    "HydraulicStructuresSystem",
+    "HydraulicTheories",
+    "JumpType",
+    "OpenChannelFlow",
+    "PipeMaterial",
+    "PipeParameters",
+    "PressureBreakerDesigner",
+    "SiphonDesigner",
+    "StillingBasinDesign",
+    "StillingBasinDesigner",
+    "WaterHammerAnalyzer",
 ]

@@ -15,28 +15,39 @@ computes:
 All inputs are free-form with no min/max constraints.
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
 import numpy as np
+from PySide6 import QtWidgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from canals.hydraulic_jump import (
-    JumpType, BasinType, HydraulicJumpInput, HydraulicJumpResults,
-    StillingBasinDesign, HydraulicJumpAnalyzer
+import matplotlib
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
 )
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea,
-                                QWidget, QLabel, QSplitter)
-from PySide6.QtCore import Qt
-import matplotlib
+from canals.hydraulic_jump import (
+    HydraulicJumpAnalyzer,
+    HydraulicJumpInput,
+    HydraulicJumpResults,
+    StillingBasinDesign,
+)
+
 matplotlib.use('Agg')
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 from ._report_helper import ReportButton
-from ._widgets import LabeledInput, SectionFrame, ResultTable
+from ._widgets import LabeledInput, ResultTable, SectionFrame
 
 
 class HydraulicJumpForm(QtWidgets.QMdiSubWindow):
@@ -298,7 +309,7 @@ class HydraulicJumpForm(QtWidgets.QMdiSubWindow):
         y2 = jr.depth_y2
         L_j = jr.jump_length
         L_b = bd.basin_length
-        b = self.inp_b.value()
+        self.inp_b.value()
 
         # x positions: pre-jump | jump rise | basin | post-basin
         x0 = 0
@@ -355,11 +366,11 @@ class HydraulicJumpForm(QtWidgets.QMdiSubWindow):
         ax.annotate(f'L_j = {L_j:.2f} m\nFr1 = {jr.froude_number_1:.2f}',
                     xy=(L_j/2, invert_y + (y1+y2)/2), ha='center', fontsize=9,
                     color='red', fontweight='bold',
-                    bbox=dict(boxstyle='round,pad=0.4', facecolor='white', edgecolor='red', alpha=0.9))
+                    bbox={'boxstyle': 'round,pad=0.4', 'facecolor': 'white', 'edgecolor': 'red', 'alpha': 0.9})
         ax.annotate(f'L_b = {L_b:.2f} m\n{bd.basin_type.value.split(" - ")[0]}',
                     xy=(x3_jump_end + L_b/2, invert_y + y2 + 0.3), ha='center', fontsize=9,
                     color='darkgreen', fontweight='bold',
-                    bbox=dict(boxstyle='round,pad=0.4', facecolor='white', edgecolor='darkgreen', alpha=0.9))
+                    bbox={'boxstyle': 'round,pad=0.4', 'facecolor': 'white', 'edgecolor': 'darkgreen', 'alpha': 0.9})
 
         # EGL drop
         E1 = y1 + jr.froude_number_1**2 * y1 / 2

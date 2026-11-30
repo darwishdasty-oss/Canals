@@ -8,27 +8,34 @@ pump trip. Provides engineering mitigation recommendations.
 All inputs are free-form with no min/max constraints.
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
 import numpy as np
+from PySide6 import QtWidgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from canals.water_hammer import (
-    PipeMaterial, PipeParameters, FluidProperties, WaterHammerAnalyzer
+import matplotlib
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
 )
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea,
-                                QWidget, QLabel, QSplitter)
-from PySide6.QtCore import Qt
-import matplotlib
+from canals.water_hammer import FluidProperties, PipeParameters, WaterHammerAnalyzer
+
 matplotlib.use('Agg')
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 from ._report_helper import ReportButton
-from ._widgets import LabeledInput, SectionFrame, ResultTable
+from ._widgets import LabeledInput, ResultTable, SectionFrame
 
 
 class WaterHammerForm(QtWidgets.QMdiSubWindow):
@@ -358,7 +365,7 @@ class WaterHammerForm(QtWidgets.QMdiSubWindow):
         # Add a text annotation with the closure type
         ax2.text(0.5, 0.4, results['closure_type'], transform=ax2.transAxes,
                  ha='center', va='center', fontsize=10,
-                 bbox=dict(boxstyle='round,pad=0.5', facecolor='lightyellow', edgecolor='gray'))
+                 bbox={'boxstyle': 'round,pad=0.5', 'facecolor': 'lightyellow', 'edgecolor': 'gray'})
 
         self.fig.tight_layout()
         self.canvas.draw()

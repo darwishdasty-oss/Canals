@@ -5,24 +5,34 @@ All inputs are free-form QLineEdits (no min/max constraints). The user
 can enter any positive real number for Q, f, n, S, z.
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
 import numpy as np
+from PySide6 import QtWidgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import matplotlib
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
 from canals.earth_canal import EarthCanalDesigner
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea,
-                                QWidget, QLabel, QComboBox)
-from PySide6.QtCore import Qt
-import matplotlib
 matplotlib.use('Agg')
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
+
 from ._report_helper import ReportButton
-from ._widgets import LabeledInput, SectionFrame, ResultTable
+from ._widgets import LabeledInput, ResultTable, SectionFrame
 
 
 class EarthCanalForm(QtWidgets.QMdiSubWindow):

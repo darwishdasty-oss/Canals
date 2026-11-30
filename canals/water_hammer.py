@@ -10,12 +10,12 @@ Version: 2.0
 License: Engineering Use Only
 """
 
+import json
 import math
 import sys
-from typing import Dict, Tuple, List, Optional
-import json
 from dataclasses import dataclass
 from enum import Enum
+
 
 class PipeMaterial(Enum):
     """مواد الأنابيب الشائعة مع خواصها الميكانيكية"""
@@ -80,9 +80,8 @@ class WaterHammerAnalyzer:
         C: ثابت يعتمد على ظروف التثبيت
         """
         # عامل التثبيت (للأنابيب المثبتة من طرف واحد)
-        C1 = 1.0 - pipe.poisson_ratio**2  # مثبت من طرف واحد مع وصلات تمدد
+        1.0 - pipe.poisson_ratio**2  # مثبت من طرف واحد مع وصلات تمدد
         C2 = 1.0 - pipe.poisson_ratio**2  # مثبت من الطرفين (الأكثر شيوعاً)
-        C3 = 1.0  # مدفون بالكامل
         
         # استخدام الحالة الأكثر تحفظاً (الأنبوب المثبت من الطرفين)
         support_factor = C2
@@ -128,7 +127,7 @@ class WaterHammerAnalyzer:
         return pipe_length / wave_speed
     
     def analyze_valve_closure(self, pipe: PipeParameters, fluid: FluidProperties,
-                             flow_velocity: float, closure_time: float) -> Dict:
+                             flow_velocity: float, closure_time: float) -> dict:
         """
         تحليل إغلاق الصمام وحساب الضغط الناتج
         """
@@ -176,8 +175,8 @@ class WaterHammerAnalyzer:
             'pressure_rise_time': self.calculate_pressure_rise_time(pipe.length, wave_speed)
         }
     
-    def get_mitigation_recommendations(self, analysis_results: Dict, 
-                                      operating_pressure_bar: float) -> List[str]:
+    def get_mitigation_recommendations(self, analysis_results: dict, 
+                                      operating_pressure_bar: float) -> list[str]:
         """
         تقديم توصيات للحد من تأثير المطرقة المائية
         """
@@ -256,7 +255,7 @@ class UserInterface:
     
     @staticmethod
     def get_float_input(prompt: str, min_val: float = 0, max_val: float = float('inf'),
-                       unit: str = "", default: Optional[float] = None) -> float:
+                       unit: str = "", default: float | None = None) -> float:
         """الحصول على إدخال رقمي من المستخدم مع التحقق من صحته"""
         while True:
             try:
@@ -304,8 +303,8 @@ class UserInterface:
                 sys.exit(0)
     
     @staticmethod
-    def display_results(analysis: Dict, pipe: PipeParameters, fluid: FluidProperties,
-                       operating_pressure_bar: float, recommendations: List[str]):
+    def display_results(analysis: dict, pipe: PipeParameters, fluid: FluidProperties,
+                       operating_pressure_bar: float, recommendations: list[str]):
         """عرض النتائج بشكل مفصل ومنظم"""
         print("\n" + "="*80)
         print("                    📊 نتائج التحليل الهندسي")
@@ -494,7 +493,7 @@ def main():
         print("\n\n⚠️ تم إيقاف البرنامج من قبل المستخدم")
         sys.exit(0)
     except Exception as e:
-        print(f"\n❌ حدث خطأ غير متوقع: {str(e)}")
+        print(f"\n❌ حدث خطأ غير متوقع: {e!s}")
         print("الرجاء التحقق من البيانات المدخلة وإعادة المحاولة")
         sys.exit(1)
 

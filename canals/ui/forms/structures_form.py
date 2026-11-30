@@ -5,22 +5,27 @@ All inputs are free-form QLineEdits (no min/max constraints). The user
 can enter any positive real number for Q, H, L, b, etc.
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
-import numpy as np
+from PySide6 import QtWidgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from canals.structures import (
-    GateDesigner, SiphonDesigner, PressureBreakerDesigner, HydraulicStructuresSystem
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QPushButton, QTabWidget,
-                                QWidget, QLabel, QScrollArea)
-from PySide6.QtCore import Qt
+from canals.structures import GateDesigner, PressureBreakerDesigner, SiphonDesigner
+
 from ._report_helper import ReportButton
-from ._widgets import LabeledInput, SectionFrame, ResultTable
+from ._widgets import LabeledInput, ResultTable, SectionFrame
 
 
 class StructuresForm(QtWidgets.QMdiSubWindow):

@@ -8,12 +8,12 @@ Hydraulic Structures Design System for Earth Canals
 الإصدار: 2.0
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.optimize import fsolve, minimize_scalar, root
-from scipy.interpolate import interp1d
-from typing import Dict, List, Tuple, Optional, Union
 import warnings
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.optimize import fsolve
+
 warnings.filterwarnings('ignore')
 
 # ====================== الإعدادات ======================
@@ -44,8 +44,8 @@ class GateDesigner:
             'flap': {'free': 0.55, 'submerged': 0.52}
         }
     
-    def design_sluice_gate(self, Q: float, H_up: float, H_down: float = None,
-                          gate_width: float = None, max_opening: float = 1.5) -> Dict:
+    def design_sluice_gate(self, Q: float, H_up: float, H_down: float | None = None,
+                          gate_width: float | None = None, max_opening: float = 1.5) -> dict:
         """
         تصميم البوابة الانزلاقية
         
@@ -119,8 +119,8 @@ class GateDesigner:
         
         return results
     
-    def design_radial_gate(self, Q: float, H_up: float, radius: float = None,
-                          gate_width: float = None, angle: float = None) -> Dict:
+    def design_radial_gate(self, Q: float, H_up: float, radius: float | None = None,
+                          gate_width: float | None = None, angle: float | None = None) -> dict:
         """
         تصميم البوابة القطاعية (Tainter Gate)
         
@@ -144,13 +144,12 @@ class GateDesigner:
         Cd = self.discharge_coefficients['radial']['free']
         
         def solve_gate_parameters(params):
-            a, theta = params  # a: الفتحة، theta: الزاوية
+            a, _theta = params  # a: الفتحة، theta: الزاوية
             # Q = Cd * w * a * sqrt(2g * (H - a/2))
             Q_calc = Cd * gate_width * a * np.sqrt(2 * self.g * (H_up - a/2))
             return Q_calc - Q
         
         # حل لإيجاد الفتحة والزاوية
-        from scipy.optimize import fsolve
         initial_guess = [0.5, 30]  # تخمين مبدئي
         solution = fsolve(lambda x: [solve_gate_parameters(x), 
                                      x[1] - np.degrees(np.arccos(1 - x[0]/radius))], 
@@ -179,14 +178,13 @@ class GateDesigner:
         
         return results
     
-    def plot_gate_design(self, gate_results: Dict):
+    def plot_gate_design(self, gate_results: dict):
         """
         رسم تخطيطي لتصميم البوابة
         """
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+        _fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
         
         # رسم القوى الهيدروليكية
-        gate_types = ['sluice', 'radial']
         forces = [
             gate_results.get('hydrostatic_force', 0) / 1000,  # كيلو نيوتن
             gate_results.get('torque', 0) / 1000  # كيلو نيوتن.متر
@@ -246,8 +244,8 @@ class SiphonDesigner:
         }
     
     def design_siphon(self, Q: float, H_static: float, L_pipe: float,
-                     D_pipe: float = None, n_manning: float = 0.013,
-                     min_submergence: float = 1.0) -> Dict:
+                     D_pipe: float | None = None, n_manning: float = 0.013,
+                     min_submergence: float = 1.0) -> dict:
         """
         تصميم السيفون
         
@@ -314,7 +312,7 @@ class SiphonDesigner:
         return results
     
     def _calculate_siphon_losses(self, V: float, D: float, L: float, 
-                                n: float) -> Dict:
+                                n: float) -> dict:
         """
         حساب الفواقد في السيفون
         """
@@ -343,7 +341,7 @@ class SiphonDesigner:
         }
     
     def _calculate_pressure_distribution(self, H: float, L: float, D: float,
-                                        V: float, n: float) -> Dict:
+                                        V: float, n: float) -> dict:
         """
         حساب توزيع الضغوط على طول السيفون
         """
@@ -366,7 +364,7 @@ class SiphonDesigner:
             'min_pressure_location': x[np.argmin(pressure)]
         }
     
-    def _design_siphon_stilling_basin(self, Q: float, V: float, D: float) -> Dict:
+    def _design_siphon_stilling_basin(self, Q: float, V: float, D: float) -> dict:
         """
         تصميم حوض تهدئة لمخرج السيفون
         """
@@ -394,11 +392,11 @@ class SiphonDesigner:
             'froude_number': Fr
         }
     
-    def plot_siphon_design(self, siphon_results: Dict):
+    def plot_siphon_design(self, siphon_results: dict):
         """
         رسم تخطيطي لتصميم السيفون
         """
-        fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+        _fig, axes = plt.subplots(2, 2, figsize=(14, 10))
         
         # رسم توزيع الضغوط
         pressure_dist = siphon_results['pressure_distribution']
@@ -482,7 +480,7 @@ class PressureBreakerDesigner:
         }
     
     def design_stilling_well(self, Q: float, H_total: float, 
-                           D_pipe: float, n_stages: int = None) -> Dict:
+                           D_pipe: float, n_stages: int | None = None) -> dict:
         """
         تصميم بئر تهدئة (Stilling Well)
         
@@ -553,7 +551,7 @@ class PressureBreakerDesigner:
         return results
     
     def design_impact_basin(self, Q: float, H_total: float, 
-                          V_jet: float = None) -> Dict:
+                          V_jet: float | None = None) -> dict:
         """
         تصميم حوض تصادم (Impact Basin)
         """
@@ -599,7 +597,7 @@ class PressureBreakerDesigner:
         return results
     
     def design_cascade(self, Q: float, H_total: float, L_total: float,
-                      n_steps: int = None) -> Dict:
+                      n_steps: int | None = None) -> dict:
         """
         تصميم شلال متدرج (Cascade)
         
@@ -673,8 +671,8 @@ class PressureBreakerDesigner:
         return results
     
     def design_optimal_breaker(self, Q: float, H_total: float, 
-                              D_pipe: float = None, L_total: float = None,
-                              breaker_type: str = 'auto') -> Dict:
+                              D_pipe: float | None = None, L_total: float | None = None,
+                              breaker_type: str = 'auto') -> dict:
         """
         اختيار وتصميم النوع الأمثل لكاسر الضغط
         """
@@ -708,7 +706,7 @@ class PressureBreakerDesigner:
         """
         رسم مقارنة بين أنواع كواسر الضغط المختلفة
         """
-        fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+        _fig, axes = plt.subplots(1, 2, figsize=(14, 6))
         
         efficiencies = {'stilling_well': [], 'impact_basin': [], 'cascade': []}
         
@@ -768,8 +766,8 @@ class HydraulicStructuresSystem:
         self.projects = {}
     
     def comprehensive_design(self, project_name: str, 
-                           canal_data: Dict,
-                           required_structures: List[str] = None) -> Dict:
+                           canal_data: dict,
+                           required_structures: list[str] | None = None) -> dict:
         """
         تصميم شامل للمنشآت الهيدروليكية
         

@@ -15,7 +15,6 @@ or:
   python canals_mdi.py
 """
 import sys
-import os
 from pathlib import Path
 
 # Add this script's directory to path so the canals package is importable
@@ -23,13 +22,16 @@ _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 
 from PySide6 import QtCore, QtGui, QtWidgets
-import canals
+
 from canals import __version__
 from canals.ui.forms import (
-    OpenChannelForm, StructuresForm, EarthCanalForm,
-    FlowProfileForm, HydraulicJumpForm, WaterHammerForm
+    EarthCanalForm,
+    FlowProfileForm,
+    HydraulicJumpForm,
+    OpenChannelForm,
+    StructuresForm,
+    WaterHammerForm,
 )
-
 
 APP_NAME = "Canals — Open-Channel Design Workbench"
 APP_VERSION = __version__

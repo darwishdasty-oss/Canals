@@ -13,23 +13,26 @@ The output is a self-contained tutorial for the specific problem the
 user just solved.
 """
 from __future__ import annotations
-import os
-import sys
+
 import datetime
 import tempfile
-from pathlib import Path
 
 import matplotlib
+
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_JUSTIFY
+from reportlab.lib.enums import TA_JUSTIFY
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, PageBreak, Image, Table, TableStyle,
+    Image,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
 
 # =============================================================
@@ -197,9 +200,9 @@ def report_open_channel(inputs: dict, result: dict, output_path: str):
 
     story.append(Paragraph('<b>Step-by-step solution using the user values.</b>', H3))
     steps = [
-        f'For a trapezoidal channel the optimal section has z = 1/√3 ≈ 0.577 and b/y = 2/√3 ≈ 1.155.',
+        'For a trapezoidal channel the optimal section has z = 1/√3 ≈ 0.577 and b/y = 2/√3 ≈ 1.155.',
         f'Given Q = {Q} m³/s, n = {n}, S = {S}, substitute into Manning:',
-        f'  Q = (1/n)·(b + zy)y·[(b + zy)y / (b + 2y√(1+z²))]^(2/3)·S^(1/2)',
+        '  Q = (1/n)·(b + zy)y·[(b + zy)y / (b + 2y√(1+z²))]^(2/3)·S^(1/2)',
         f'  {Q} = (1/{n})·(1.732·y²)·(0.500)^(2/3)·({S})^(1/2)',
         f'  {Q} = {(1/n):.4f}·1.732·0.630·{S**0.5:.5f}·y^(8/3) = {(1/n)*1.732*0.630*S**0.5:.4f}·y^(8/3)',
         f'  y^(8/3) = {Q/(1/n*1.732*0.630*S**0.5):.4f}  ⇒  y = (y^(8/3))^(3/8) = {y_opt:.3f} m',
@@ -227,13 +230,13 @@ def report_open_channel(inputs: dict, result: dict, output_path: str):
     else:
         interp = f'Velocity {V_opt:.2f} m/s is ABOVE the scour threshold. The canal may erode its bed. Consider increasing b, reducing S, or adding bed protection.'
     story.append(Paragraph(interp, NOTE))
-    story.append(Paragraph('''
-The shape ratio b/y ≈ {:.2f} matches the classical Lindquist-Mirtsch
+    story.append(Paragraph(f'''
+The shape ratio b/y ≈ {b_opt/y_opt if y_opt else 0:.2f} matches the classical Lindquist-Mirtsch
 formula for the optimal trapezoidal section (theoretical optimum
 b/y = 2/√3 ≈ 1.155). The Canals Workbench algorithm finds the same
 optimum in ~1 ms; for design iteration the program can sweep n, S,
 and side-slope constraints to test sensitivity.
-'''.format(b_opt/y_opt if y_opt else 0), P))
+''', P))
 
     doc.build(story)
 
@@ -287,7 +290,7 @@ def report_sluice_gate(inputs: dict, result: dict, output_path: str):
         f'Head difference: ΔH = H₁ − H₂ = {H_up} − {H_down} = {dH} m',
         f'Ideal vena-contracta velocity: V_t = √(2·{g}·{dH}) = {V_ideal:.3f} m/s',
         f'Ideal discharge: Q_ideal = a·b·V_t = {a}·{b}·{V_ideal:.3f} = {Q_ideal:.3f} m³/s',
-        f'The program back-calculates C_d from the relationship between Q, a, b, and ΔH.',
+        'The program back-calculates C_d from the relationship between Q, a, b, and ΔH.',
         f'Program C_d = {Cd:.3f} (typical 0.55 – 0.65 for free-flow sluice)',
         f'Required gate width (program): W = Q / (C_d·a·√(2g·ΔH)) = {Q} / ({Cd:.3f}·{a}·{V_ideal:.3f}) = {W:.3f} m',
         f'Net hydrostatic force: F_H = ½·{1000}·{g}·{W:.3f}·({H_up}² − {H_down}²) = {F:.0f} N = {F/1000:.1f} kN',
@@ -441,7 +444,7 @@ def report_earth_canal_manning(inputs: dict, result: dict, output_path: str):
     steps = [
         f'Rearrange Manning:  A·R^(2/3) = Q·n/√S = {Q}·{n}/{S**0.5:.5f} = {Q*n/S**0.5:.3f}',
         f'For the trapezoidal section (z = {z}):  A = (b + z·y)·y,  P = b + 2y·√(1+z²),  R = A/P',
-        f'The program solves this non-linear system iteratively.',
+        'The program solves this non-linear system iteratively.',
         f'Result:  y = {depth:.3f} m,  b = {width:.3f} m',
         f'Verify A·R^(2/3):  A = {area:.3f} m²,  R = {R:.3f} m,  R^(2/3) = {R**(2/3):.3f}',
         f'  A·R^(2/3) = {area*R**(2/3):.3f},  Q·n/√S = {Q*n/S**0.5:.3f}  →  match ✓',
@@ -616,7 +619,7 @@ def report_hydraulic_jump(inputs: dict, result: dict, basin: dict, output_path: 
         f'Pre-jump specific energy:  E₁ = y₁ + V₁²/(2g) = {y1} + {V1**2/(2*g):.3f} = {y1+V1**2/(2*g):.3f} m',
         f'Jump efficiency:  η = (E₁ − ΔE)/E₁ = {eta:.3f} = {eta*100:.1f} %',
         f'Jump length (USBR):  L_j ≈ 6.1·y₂ = 6.1·{y2:.3f} = {L_j:.2f} m',
-        f'Jump type: Fr₁ = {Fr1:.2f} → <b>{str(jtype)}</b>',
+        f'Jump type: Fr₁ = {Fr1:.2f} → <b>{jtype!s}</b>',
     ]
     add_steps(story, steps)
 
@@ -637,7 +640,7 @@ def report_hydraulic_jump(inputs: dict, result: dict, basin: dict, output_path: 
     story.append(Paragraph('<b>Engineering interpretation.</b>', H3))
     story.append(Paragraph(f'''
 The Fr₁ = {Fr1:.2f} jump dissipates {E_loss:.1f} m of head ({eta*100:.0f} % efficiency).
-A <b>USBR {str(basin_type)}</b> basin with length {basin_len:.1f} m, baffle blocks
+A <b>USBR {basin_type!s}</b> basin with length {basin_len:.1f} m, baffle blocks
 {baffle_h:.2f} m high, and end sill {sill_h:.2f} m high is required to contain
 the jump and prevent downstream wave damage.
 
@@ -684,7 +687,6 @@ def report_water_hammer(inputs: dict, result: dict, output_path: str):
     tc_calc = result.get('critical_time', 0)
     hoop = result.get('hoop_stress', 0)
 
-    g = 9.81
     story.append(Paragraph('<b>Inputs (as entered by user).</b>', H3))
     add_input_table(story, {
         'Pipe length L': f'{L} m',
@@ -735,16 +737,16 @@ def report_water_hammer(inputs: dict, result: dict, output_path: str):
     else:
         interp = f'SF = {sf:.2f} &lt; 2.0 → UNSAFE. Pipe may yield under water-hammer transient. Mitigation required.'
     story.append(Paragraph(interp, NOTE))
-    story.append(Paragraph('''
+    story.append(Paragraph(f'''
 <b>Mitigation options (if SF is low):</b>
 <ul>
-<li>Increase closure time beyond t_crit (= {:.2f} s here) — slow-closing or two-stage valve</li>
+<li>Increase closure time beyond t_crit (= {tc_calc:.2f} s here) — slow-closing or two-stage valve</li>
 <li>Add a surge tank (open or differential)</li>
 <li>Install a pressure-relief valve or air-over-water chamber</li>
 <li>Increase wall thickness e</li>
 <li>Use a lower-elasticity pipe material (e.g. HDPE)</li>
 </ul>
-'''.format(tc_calc), P))
+''', P))
 
     doc.build(story)
 

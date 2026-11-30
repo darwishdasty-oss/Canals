@@ -1,8 +1,10 @@
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.optimize import fsolve, bisect
-from scipy.integrate import solve_ivp
 import warnings
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import bisect
+
 warnings.filterwarnings('ignore')
 
 class OpenChannelFlow:
@@ -358,7 +360,7 @@ class OpenChannelFlow:
     
     def plot_water_surface_profile(self, x, y, yc, yn):
         """رسم منحنى سطح الماء مع تحديد أنواع المنحنيات"""
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 10))
+        _fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 10))
         
         # الرسم العلوي: منحنى سطح الماء
         ax1.plot(x, y, 'b-', linewidth=2, label='سطح الماء')
@@ -378,28 +380,23 @@ class OpenChannelFlow:
             # تحديد المناطق المختلفة
             for i in range(len(x) - 1):
                 y_mid = (y[i] + y[i+1]) / 2
-                regime, curve_type = self.classify_flow(y_mid, yc, yn)
+                _regime, curve_type = self.classify_flow(y_mid, yc, yn)
                 
                 if "M1" in curve_type or "S1" in curve_type:
                     color = 'lightblue'
                     alpha = 0.3
-                    label = 'منحنى ناقص (Backwater)'
                 elif "M2" in curve_type:
                     color = 'lightgreen'
                     alpha = 0.3
-                    label = 'منحنى ناقص (Drawdown)'
                 elif "M3" in curve_type or "S3" in curve_type:
                     color = 'orange'
                     alpha = 0.3
-                    label = 'منحنى زائد'
                 elif "S2" in curve_type:
                     color = 'yellow'
                     alpha = 0.3
-                    label = 'منحنى زائد'
                 else:
                     color = 'gray'
                     alpha = 0.2
-                    label = 'منحنى منتظم/غير محدد'
                 
                 ax1.fill_between(x[i:i+2], y[i:i+2], 0, 
                                color=color, alpha=alpha)
@@ -436,7 +433,7 @@ class OpenChannelFlow:
     
     def plot_energy_grade_line(self, x, y):
         """رسم خط الطاقة ومنحنى سطح الماء"""
-        fig, ax = plt.subplots(figsize=(12, 6))
+        _fig, ax = plt.subplots(figsize=(12, 6))
         
         # حساب منسوب القاع
         z_bed = self.flow_params['L'] * self.flow_params['S0'] - x * self.flow_params['S0']
@@ -473,7 +470,7 @@ class OpenChannelFlow:
         if self.channel_params['z'] > 0:
             print(f"الميل الجانبي: 1:{self.channel_params['z']:.2f}")
         
-        print(f"\nمعاملات الجريان:")
+        print("\nمعاملات الجريان:")
         print(f"التصريف (Q): {self.flow_params['Q']:.3f} م³/ث")
         print(f"ميل القناة (S0): {self.flow_params['S0']:.6f}")
         print(f"معامل مانينغ (n): {self.flow_params['n']:.4f}")
@@ -491,7 +488,7 @@ class OpenChannelFlow:
             regime_start, curve_start = self.classify_flow(y_start, yc, yn)
             regime_end, curve_end = self.classify_flow(y_end, yc, yn)
             
-            print(f"\nعند بداية القناة (x = 0 م):")
+            print("\nعند بداية القناة (x = 0 م):")
             print(f"  العمق: {y_start:.4f} م")
             print(f"  نوع الجريان: {regime_start}")
             print(f"  نوع المنحنى: {curve_start}")

@@ -17,8 +17,8 @@ Usage in any form:
 The button stays disabled until a result is set (call self.btn_report.set_result(r)).
 """
 from __future__ import annotations
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import QPushButton, QFileDialog, QMessageBox
+
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton
 
 
 class ReportButton(QPushButton):
@@ -35,8 +35,8 @@ class ReportButton(QPushButton):
                  extra_getter=None, parent=None):
         super().__init__("📄  Export Report (PDF)", parent)
         self.form_name = form_name
-        self._inputs_getter = inputs_getter or (lambda: {})
-        self._result_getter = result_getter or (lambda: {})
+        self._inputs_getter = inputs_getter or (dict)
+        self._result_getter = result_getter or (dict)
         self._extra_getter = extra_getter  # for hydraulic_jump (basin dict)
 
         self.setStyleSheet(
@@ -71,10 +71,14 @@ class ReportButton(QPushButton):
 
             # Late import to avoid circular dependency
             from canals.reports import (
-                report_open_channel, report_sluice_gate,
-                report_earth_canal_lacey, report_earth_canal_manning,
-                report_flow_profile, report_hydraulic_jump, report_water_hammer,
+                report_earth_canal_lacey,
+                report_earth_canal_manning,
+                report_flow_profile,
                 report_generic,
+                report_hydraulic_jump,
+                report_open_channel,
+                report_sluice_gate,
+                report_water_hammer,
             )
 
             if self.form_name == 'open_channel':

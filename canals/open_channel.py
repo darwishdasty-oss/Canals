@@ -8,15 +8,15 @@ Advanced Hydraulic Design System for Open Channels
 الإصدار: 3.0 Professional
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.optimize import fsolve, root_scalar, minimize
-from scipy.integrate import solve_ivp, quad
-from scipy.interpolate import UnivariateSpline, interp1d
-from dataclasses import dataclass, field
-from typing import Dict, List, Tuple, Optional, Union, Callable
-from enum import Enum
 import warnings
+from dataclasses import dataclass
+from enum import Enum
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import fsolve, root_scalar
+
 warnings.filterwarnings('ignore')
 
 # ====================== الإعدادات المتقدمة ======================
@@ -51,7 +51,7 @@ class ChannelGeometry:
     depth: float = 0.0  # عمق المياه (م)
     channel_type: ChannelType = ChannelType.TRAPEZOIDAL
     
-    def area(self, y: float = None) -> float:
+    def area(self, y: float | None = None) -> float:
         """حساب مساحة المقطع العرضي"""
         if y is None:
             y = self.depth
@@ -63,8 +63,7 @@ class ChannelGeometry:
         elif self.channel_type == ChannelType.TRIANGULAR:
             return self.side_slope * y**2
         elif self.channel_type == ChannelType.CIRCULAR:
-            if y > self.diameter:
-                y = self.diameter
+            y = min(y, self.diameter)
             theta = 2 * np.arccos(1 - 2*y/self.diameter)
             return self.diameter**2 / 8 * (theta - np.sin(theta))
         elif self.channel_type == ChannelType.PARABOLIC:
@@ -72,7 +71,7 @@ class ChannelGeometry:
         else:
             raise ValueError(f"نوع القناة غير معروف: {self.channel_type}")
     
-    def wetted_perimeter(self, y: float = None) -> float:
+    def wetted_perimeter(self, y: float | None = None) -> float:
         """حساب المحيط المبلل"""
         if y is None:
             y = self.depth
@@ -84,8 +83,7 @@ class ChannelGeometry:
         elif self.channel_type == ChannelType.TRIANGULAR:
             return 2 * y * np.sqrt(1 + self.side_slope**2)
         elif self.channel_type == ChannelType.CIRCULAR:
-            if y > self.diameter:
-                y = self.diameter
+            y = min(y, self.diameter)
             theta = 2 * np.arccos(1 - 2*y/self.diameter)
             return self.diameter * theta / 2
         elif self.channel_type == ChannelType.PARABOLIC:
@@ -94,11 +92,11 @@ class ChannelGeometry:
         else:
             raise ValueError(f"نوع القناة غير معروف: {self.channel_type}")
     
-    def hydraulic_radius(self, y: float = None) -> float:
+    def hydraulic_radius(self, y: float | None = None) -> float:
         """حساب نصف القطر الهيدروليكي"""
         return self.area(y) / self.wetted_perimeter(y)
     
-    def top_width(self, y: float = None) -> float:
+    def top_width(self, y: float | None = None) -> float:
         """حساب عرض السطح"""
         if y is None:
             y = self.depth
@@ -108,15 +106,14 @@ class ChannelGeometry:
         elif self.channel_type in [ChannelType.TRAPEZOIDAL, ChannelType.TRIANGULAR]:
             return self.bottom_width + 2 * self.side_slope * y
         elif self.channel_type == ChannelType.CIRCULAR:
-            if y > self.diameter:
-                y = self.diameter
+            y = min(y, self.diameter)
             return 2 * np.sqrt(y * (self.diameter - y))
         elif self.channel_type == ChannelType.PARABOLIC:
             return self.bottom_width * np.sqrt(y/self.depth)
         else:
             raise ValueError(f"نوع القناة غير معروف: {self.channel_type}")
     
-    def hydraulic_depth(self, y: float = None) -> float:
+    def hydraulic_depth(self, y: float | None = None) -> float:
         """حساب العمق الهيدروليكي"""
         return self.area(y) / self.top_width(y)
 
@@ -142,7 +139,7 @@ class HydraulicTheories:
         self.rho = 1000  # كثافة الماء (كجم/م³)
     
     def bernoulli_equation(self, y1: float, V1: float, z1: float,
-                          y2: float, z2: float, h_loss: float = 0) -> Dict:
+                          y2: float, z2: float, h_loss: float = 0) -> dict:
         """
         تطبيق معادلة برنولي بين نقطتين
         
@@ -178,7 +175,7 @@ class HydraulicTheories:
         }
     
     def manning_equation(self, geometry: ChannelGeometry, n: float, 
-                        S: float, y: float = None) -> Dict:
+                        S: float, y: float | None = None) -> dict:
         """
         تطبيق معادلة مانينج للتدفق المنتظم
         
@@ -218,7 +215,7 @@ class HydraulicTheories:
         }
     
     def chezy_equation(self, geometry: ChannelGeometry, C: float, 
-                      S: float, y: float = None) -> Dict:
+                      S: float, y: float | None = None) -> dict:
         """
         تطبيق معادلة تشيز للتدفق المنتظم
         
@@ -257,7 +254,7 @@ class HydraulicTheories:
         }
     
     def critical_flow_analysis(self, geometry: ChannelGeometry, 
-                              Q: float = None) -> Dict:
+                              Q: float | None = None) -> dict:
         """
         تحليل التدفق الحرج
         
@@ -342,7 +339,7 @@ class HydraulicTheories:
     def gradually_varied_flow(self, geometry: ChannelGeometry, 
                             Q: float, n: float, S0: float,
                             y_start: float, L: float, 
-                            n_points: int = 100) -> Dict:
+                            n_points: int = 100) -> dict:
         """
         تحليل التدفق المتغير تدريجياً (Gradually Varied Flow)
         
@@ -439,7 +436,7 @@ class HydraulicTheories:
         return f"{curve} ({slope_type})"
     
     def energy_loss_calculation(self, V1: float, V2: float, 
-                               y1: float, y2: float, loss_type: str = 'gradual') -> Dict:
+                               y1: float, y2: float, loss_type: str = 'gradual') -> dict:
         """
         حساب فقدان الطاقة في التمدد أو التقلص
         
@@ -542,7 +539,7 @@ class AdvancedChannelDesigner:
     
     def design_optimal_section(self, Q: float, n: float, S: float,
                               channel_type: ChannelType = ChannelType.TRAPEZOIDAL,
-                              constraint: str = 'hydraulic_efficiency') -> Dict:
+                              constraint: str = 'hydraulic_efficiency') -> dict:
         """
         تصميم المقطع الأمثل للقناة
         
@@ -631,7 +628,7 @@ class AdvancedChannelDesigner:
     
     def comprehensive_flow_analysis(self, geometry: ChannelGeometry,
                                    Q: float, n: float, S: float,
-                                   analysis_types: List[str] = None) -> Dict:
+                                   analysis_types: list[str] | None = None) -> dict:
         """
         تحليل تدفق شامل باستخدام جميع النظريات
         
@@ -671,34 +668,32 @@ class AdvancedChannelDesigner:
             results['critical_flow'] = critical_results
         
         # 3. تحليل الطاقة
-        if 'energy' in analysis_types:
-            if 'uniform_flow' in results:
-                V = results['uniform_flow']['manning_results']['velocity']
-                y = results['uniform_flow']['normal_depth']
-                
-                E = y + V**2/(2*self.g)
-                results['energy_analysis'] = {
-                    'specific_energy': E,
-                    'potential_energy': y,
-                    'kinetic_energy': V**2/(2*self.g),
-                    'total_head': E + 100  # بافتراض منسوب مرجعي 100م
-                }
+        if 'energy' in analysis_types and 'uniform_flow' in results:
+            V = results['uniform_flow']['manning_results']['velocity']
+            y = results['uniform_flow']['normal_depth']
+            
+            E = y + V**2/(2*self.g)
+            results['energy_analysis'] = {
+                'specific_energy': E,
+                'potential_energy': y,
+                'kinetic_energy': V**2/(2*self.g),
+                'total_head': E + 100  # بافتراض منسوب مرجعي 100م
+            }
         
         # 4. تحليل التدفق المتغير تدريجياً
-        if 'gvf' in analysis_types:
-            if 'uniform_flow' in results:
-                y_start = results['uniform_flow']['normal_depth']
-                L = 100  # طول افتراضي 100م
-                
-                gvf_results = self.theories.gradually_varied_flow(
-                    geometry, Q, n, S, y_start * 1.2, L
-                )
-                results['gvf_analysis'] = gvf_results
+        if 'gvf' in analysis_types and 'uniform_flow' in results:
+            y_start = results['uniform_flow']['normal_depth']
+            L = 100  # طول افتراضي 100م
+            
+            gvf_results = self.theories.gradually_varied_flow(
+                geometry, Q, n, S, y_start * 1.2, L
+            )
+            results['gvf_analysis'] = gvf_results
         
         return results
     
     def stability_analysis(self, geometry: ChannelGeometry,
-                          Q: float, soil_properties: Dict) -> Dict:
+                          Q: float, soil_properties: dict) -> dict:
         """
         تحليل استقرار القناة
         
@@ -758,7 +753,7 @@ class AdvancedChannelDesigner:
         
         return results
     
-    def generate_comprehensive_report(self, analysis_results: Dict,
+    def generate_comprehensive_report(self, analysis_results: dict,
                                      filename: str = 'hydraulic_report.txt') -> None:
         """
         إنشاء تقرير شامل باللغة العربية
@@ -816,7 +811,7 @@ class AdvancedChannelDesigner:
         
         print(f"✓ تم حفظ التقرير في: {filename}")
     
-    def plot_comprehensive_results(self, analysis_results: Dict,
+    def plot_comprehensive_results(self, analysis_results: dict,
                                   save_fig: bool = True) -> None:
         """
         رسم النتائج الشاملة بيانياً
@@ -826,7 +821,7 @@ class AdvancedChannelDesigner:
         analysis_results : نتائج التحليل
         save_fig : حفظ الشكل
         """
-        fig = plt.figure(figsize=(16, 12))
+        plt.figure(figsize=(16, 12))
         
         # 1. المقطع العرضي للقناة
         ax1 = plt.subplot(2, 3, 1)

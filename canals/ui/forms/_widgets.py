@@ -13,13 +13,17 @@ to preset limits. Validation is permissive: a bad value just shows a red
 border and uses the last-known good value.
 """
 from __future__ import annotations
-from typing import Optional, Callable, Any, List, Tuple
 
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import (QLineEdit, QLabel, QHBoxLayout, QVBoxLayout,
-                                QFormLayout, QFrame, QSizePolicy, QToolButton)
-from PySide6.QtCore import Qt, Signal
+from typing import Any
 
+from PySide6 import QtGui, QtWidgets
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QVBoxLayout,
+)
 
 # ---------------------------------------------------------------------------
 # Numeric line edit with validation
@@ -79,7 +83,7 @@ class NumericLineEdit(QLineEdit):
             # Highlight as invalid but don't overwrite the last good value
             self.setStyleSheet("QLineEdit { border: 2px solid #B8500A; background: #FFF5F5; }")
 
-    def _safe_parse(self, text: str) -> Optional[float]:
+    def _safe_parse(self, text: str) -> float | None:
         try:
             t = text.strip()
             if not t:
@@ -238,7 +242,7 @@ class ResultTable(QtWidgets.QTableWidget):
         self.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
 
-    def _flatten(self, d: dict, prefix: str = "") -> List[Tuple[str, Any]]:
+    def _flatten(self, d: dict, prefix: str = "") -> list[tuple[str, Any]]:
         out = []
         for k, v in d.items():
             key = f"{prefix}{k}" if not prefix else f"{prefix}/{k}"

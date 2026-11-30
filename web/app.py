@@ -11,26 +11,39 @@ Run locally:
 Deploy free to share.duckduckgo.com or share.streamlit.io
 """
 from __future__ import annotations
-import sys
+
 import io
+import sys
 from pathlib import Path
 
 # Make canals package importable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import streamlit as st
-import numpy as np
-import pandas as pd
 import matplotlib
+import numpy as np
+import streamlit as st
+
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from canals import (open_channel, structures, earth_canal, flow_profile,
-                    hydraulic_jump, water_hammer)
-from canals.reports import (report_open_channel, report_sluice_gate,
-                             report_earth_canal_lacey, report_earth_canal_manning,
-                             report_flow_profile, report_hydraulic_jump, report_water_hammer)
+from canals import (
+    earth_canal,
+    flow_profile,
+    hydraulic_jump,
+    open_channel,
+    structures,
+    water_hammer,
+)
+from canals.reports import (
+    report_earth_canal_lacey,
+    report_earth_canal_manning,
+    report_flow_profile,
+    report_hydraulic_jump,
+    report_open_channel,
+    report_sluice_gate,
+    report_water_hammer,
+)
 
 # =============================================================
 # Page config

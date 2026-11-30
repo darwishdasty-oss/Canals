@@ -42,10 +42,9 @@ def cmd_flow_profile(args):
     yc = ch.calculate_critical_depth()
     yn = ch.calculate_normal_depth()
     # Try various solve_profile method names
-    sol = None
     for m in ("solve_profile", "solve_gvf", "solve", "compute_profile"):
         try:
-            sol = getattr(ch, m)()
+            getattr(ch, m)()
             break
         except AttributeError:
             continue
@@ -77,7 +76,11 @@ def cmd_hydraulic_jump(args):
 
 
 def cmd_water_hammer(args):
-    from canals import PipeMaterial, PipeParameters, FluidProperties, WaterHammerAnalyzer
+    from canals import (
+        FluidProperties,
+        PipeParameters,
+        WaterHammerAnalyzer,
+    )
     # Material properties
     E, nu, sigma_y = 200e9, 0.30, 400e6  # steel default
     if args.material == "DI":
@@ -110,7 +113,7 @@ def cmd_water_hammer(args):
 
 
 def cmd_structures(args):
-    from canals import GateDesigner, SiphonDesigner, PressureBreakerDesigner
+    from canals import GateDesigner, PressureBreakerDesigner, SiphonDesigner
     if args.struct_type == "sluice":
         gd = GateDesigner()
         result = gd.design_sluice_gate(args.Q, args.H_up, args.H_down, args.b, args.a)

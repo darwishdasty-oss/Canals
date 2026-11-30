@@ -7,12 +7,12 @@ Earth Canal Design System using Lacey and Kennedy Theories
 الإصدار: 1.0
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.optimize import fsolve, minimize_scalar
-from scipy.interpolate import interp1d
-from typing import Dict, List, Tuple, Optional
 import warnings
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.optimize import fsolve
+
 warnings.filterwarnings('ignore')
 
 # ====================== الإعدادات العربية ======================
@@ -53,7 +53,7 @@ class EarthCanalDesigner:
             'gravel': 2.5
         }
         
-    def lacey_theory_design(self, Q: float, f: float, side_slope: float = 0.5) -> Dict:
+    def lacey_theory_design(self, Q: float, f: float, side_slope: float = 0.5) -> dict:
         """
         تصميم القناة باستخدام نظرية لاسي
         
@@ -150,7 +150,7 @@ class EarthCanalDesigner:
         return params
     
     def kennedy_theory_design(self, Q: float, n: float, S: float, 
-                            side_slope: float = 0.5, CVR: float = 1.0) -> Dict:
+                            side_slope: float = 0.5, CVR: float = 1.0) -> dict:
         """
         تصميم القناة باستخدام نظرية كينيدي
         
@@ -176,7 +176,7 @@ class EarthCanalDesigner:
             """
             حساب السرعة الحرجة حسب معادلة كينيدي
             """
-            A = B * y + z * y**2
+            B * y + z * y**2
             V_critical = 0.55 * CVR * y**0.64
             return V_critical
         
@@ -260,7 +260,7 @@ class EarthCanalDesigner:
         return params
     
     def manning_design(self, Q: float, n: float, S: float, 
-                      side_slope: float = 1.0) -> Dict:
+                      side_slope: float = 1.0) -> dict:
         """
         تصميم إضافي باستخدام معادلة مانينج (للأغراض المقارنة)
         """
@@ -311,8 +311,8 @@ class EarthCanalDesigner:
             }
     
     def comprehensive_analysis(self, Q: float, soil_type: str = 'medium_silt',
-                             manning_n: float = 0.025, bed_slope: float = None,
-                             side_slope: float = 0.5) -> Dict:
+                             manning_n: float = 0.025, bed_slope: float | None = None,
+                             side_slope: float = 0.5) -> dict:
         """
         تحليل شامل باستخدام جميع النظريات المتاحة
         
@@ -375,7 +375,7 @@ class EarthCanalDesigner:
         
         return self.results
     
-    def _print_design_results(self, results: Dict, theory_name: str):
+    def _print_design_results(self, results: dict, theory_name: str):
         """
         طباعة نتائج التصميم بشكل منسق
         """
@@ -393,7 +393,7 @@ class EarthCanalDesigner:
         """
         إنشاء رسوم بيانية للمقارنة بين النظريات
         """
-        fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+        _fig, axes = plt.subplots(2, 2, figsize=(14, 10))
         
         # مقارنة الأبعاد
         theories = list(self.results.keys())
@@ -441,8 +441,8 @@ class EarthCanalDesigner:
             z = self.results['input_parameters']['side_slope']
             
             # رسم المقطع العرضي
-            x_vals = [0, B, B + z*y, B + z*y + z*1.5, 0, -z*1.5]
-            y_vals = [0, 0, -y, -y-1.5, -y-1.5, -y-1.5]
+            [0, B, B + z*y, B + z*y + z*1.5, 0, -z*1.5]
+            [0, 0, -y, -y-1.5, -y-1.5, -y-1.5]
             
             # رسم القناة
             ax.fill_between([0, B], [0, 0], [-y, -y], alpha=0.3, color='blue')

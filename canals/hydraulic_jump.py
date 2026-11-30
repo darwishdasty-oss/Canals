@@ -1,8 +1,7 @@
-import numpy as np
 import math
 from dataclasses import dataclass
-from typing import Tuple, Optional, Dict
 from enum import Enum
+
 
 class JumpType(Enum):
     """أنواع القفزة الهيدروليكية"""
@@ -137,7 +136,7 @@ class HydraulicJumpCalculator:
         y2 = (y1 / 2) * (math.sqrt(1 + 8 * fr1**2) - 1)
         return y2
     
-    def calculate_energy_loss(self, y1: float, y2: float, fr1: float) -> Tuple[float, float]:
+    def calculate_energy_loss(self, y1: float, y2: float, fr1: float) -> tuple[float, float]:
         """
         حساب الطاقة المفقودة في القفزة الهيدروليكية
         
@@ -419,7 +418,7 @@ class HydraulicJumpAnalyzer:
         
         return True
     
-    def analyze_and_design(self, input_data: HydraulicJumpInput) -> Tuple[HydraulicJumpResults, StillingBasinDesign]:
+    def analyze_and_design(self, input_data: HydraulicJumpInput) -> tuple[HydraulicJumpResults, StillingBasinDesign]:
         """
         تحليل القفزة الهيدروليكية وتصميم حوض التهدئة
         
@@ -482,10 +481,10 @@ class HydraulicJumpAnalyzer:
         print(f"  • كفاءة القفزة: {jump_results.jump_efficiency:.2f}%")
         print(f"  • طول القفزة: {jump_results.jump_length:.3f} م")
         
-        print(f"\n🎯 نوع القفزة الهيدروليكية:")
+        print("\n🎯 نوع القفزة الهيدروليكية:")
         print(f"  {jump_results.jump_type.value}")
         
-        print(f"\n🏗️ تصميم حوض التهدئة:")
+        print("\n🏗️ تصميم حوض التهدئة:")
         print("-"*40)
         print(f"  • نوع الحوض: {basin_design.basin_type.value}")
         print(f"  • طول الحوض: {basin_design.basin_length:.3f} م")
@@ -498,7 +497,7 @@ class HydraulicJumpAnalyzer:
         print(f"  • حجم المياه في الحوض: {basin_design.water_volume:.2f} م³")
         print(f"  • قدرة تبديد الطاقة: {basin_design.energy_dissipation_capacity:.2f} واط/م²")
         
-        print(f"\n📋 توصيات التصميم:")
+        print("\n📋 توصيات التصميم:")
         print("-"*40)
         self._print_recommendations(jump_results, basin_design)
         

@@ -12,28 +12,40 @@ Provides:
   - Inline matplotlib chart for the section
 """
 from __future__ import annotations
+
 import sys
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
 import numpy as np
+from PySide6 import QtWidgets
 
 # Make canals sub-package importable
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from canals.open_channel import (
-    AdvancedChannelDesigner, ChannelType, ChannelGeometry, HydraulicTheories
+import matplotlib
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
 )
 
-from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QFormLayout, QPushButton,
-                                QTextEdit, QSplitter, QScrollArea, QWidget, QLabel)
-from PySide6.QtCore import Qt
-import matplotlib
+from canals.open_channel import (
+    AdvancedChannelDesigner,
+    ChannelGeometry,
+    ChannelType,
+    HydraulicTheories,
+)
+
 matplotlib.use('Agg')
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
-from ._widgets import LabeledInput, ChannelTypeSelector, ResultTable, SectionFrame
 from ._report_helper import ReportButton
+from ._widgets import ChannelTypeSelector, LabeledInput, ResultTable, SectionFrame
 
 
 class OpenChannelForm(QtWidgets.QMdiSubWindow):
