@@ -4,6 +4,7 @@ Hydraulic Structures Form — gates, siphons, pressure breakers.
 All inputs are free-form QLineEdits (no min/max constraints). The user
 can enter any positive real number for Q, H, L, b, etc.
 """
+
 from __future__ import annotations
 
 import sys
@@ -46,8 +47,12 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
         layout = QVBoxLayout(central)
 
         # Header note
-        note = QLabel("📝 All inputs are free-form. You can enter any value — no preset limits.")
-        note.setStyleSheet("color: #1A3A6C; font-style: italic; padding: 4px; background: #E8F0F8; border-radius: 3px;")
+        note = QLabel(
+            "📝 All inputs are free-form. You can enter any value — no preset limits."
+        )
+        note.setStyleSheet(
+            "color: #1A3A6C; font-style: italic; padding: 4px; background: #E8F0F8; border-radius: 3px;"
+        )
         note.setWordWrap(True)
         layout.addWidget(note)
 
@@ -75,42 +80,68 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
         self.gate_type.addItems(["Sluice gate (vertical)", "Radial gate (Tainter)"])
         gates_section.addWidget(self.gate_type)
 
-        self.gate_Q = LabeledInput("Discharge (Q)", default=10.0, unit="m³/s",
-                                    tooltip="Design discharge through the gate.")
+        self.gate_Q = LabeledInput(
+            "Discharge (Q)",
+            default=10.0,
+            unit="m³/s",
+            tooltip="Design discharge through the gate.",
+        )
         self.gate_Q.setValue(10.0)
         gates_section.addWidget(self.gate_Q)
 
-        self.gate_H_up = LabeledInput("Upstream head (H_up)", default=5.0, unit="m",
-                                       tooltip="Water depth upstream of the gate.")
+        self.gate_H_up = LabeledInput(
+            "Upstream head (H_up)",
+            default=5.0,
+            unit="m",
+            tooltip="Water depth upstream of the gate.",
+        )
         self.gate_H_up.setValue(5.0)
         gates_section.addWidget(self.gate_H_up)
 
-        self.gate_H_down = LabeledInput("Downstream head (H_down)", default=1.0, unit="m",
-                                         tooltip="Water depth downstream of the gate. For free flow, leave as 0.")
+        self.gate_H_down = LabeledInput(
+            "Downstream head (H_down)",
+            default=1.0,
+            unit="m",
+            tooltip="Water depth downstream of the gate. For free flow, leave as 0.",
+        )
         self.gate_H_down.setValue(1.0)
         gates_section.addWidget(self.gate_H_down)
 
-        self.gate_b = LabeledInput("Gate width (b)", default=3.0, unit="m",
-                                    tooltip="Width of the gate opening.")
+        self.gate_b = LabeledInput(
+            "Gate width (b)",
+            default=3.0,
+            unit="m",
+            tooltip="Width of the gate opening.",
+        )
         self.gate_b.setValue(3.0)
         gates_section.addWidget(self.gate_b)
 
-        self.gate_a = LabeledInput("Gate opening (a, sluice)", default=0.5, unit="m",
-                                    tooltip="Vertical opening of the sluice gate. Only used for sluice gates.")
+        self.gate_a = LabeledInput(
+            "Gate opening (a, sluice)",
+            default=0.5,
+            unit="m",
+            tooltip="Vertical opening of the sluice gate. Only used for sluice gates.",
+        )
         self.gate_a.setValue(0.5)
         gates_section.addWidget(self.gate_a)
 
-        self.gate_radius = LabeledInput("Radius (R, radial)", default=5.0, unit="m",
-                                         tooltip="Radius of the radial gate. Only used for radial gates.")
+        self.gate_radius = LabeledInput(
+            "Radius (R, radial)",
+            default=5.0,
+            unit="m",
+            tooltip="Radius of the radial gate. Only used for radial gates.",
+        )
         self.gate_radius.setValue(5.0)
         gates_section.addWidget(self.gate_radius)
 
         self.btn_gate = QPushButton("🔧  Design Gate")
-        self.btn_gate.setStyleSheet("QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }")
+        self.btn_gate.setStyleSheet(
+            "QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }"
+        )
         self.btn_gate.clicked.connect(self._on_gate)
         gates_section.addWidget(self.btn_gate)
 
-        self.btn_report = ReportButton(form_name='sluice_gate')
+        self.btn_report = ReportButton(form_name="sluice_gate")
         gates_section.addWidget(self.btn_report)
 
         gates_left_layout.addWidget(gates_section)
@@ -136,33 +167,52 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
         siph_section = SectionFrame("Siphon Design Inputs")
         siph_left_layout.addWidget(siph_section)
 
-        self.siph_Q = LabeledInput("Discharge (Q)", default=5.0, unit="m³/s",
-                                    tooltip="Design discharge through the siphon.")
+        self.siph_Q = LabeledInput(
+            "Discharge (Q)",
+            default=5.0,
+            unit="m³/s",
+            tooltip="Design discharge through the siphon.",
+        )
         self.siph_Q.setValue(5.0)
         siph_section.addWidget(self.siph_Q)
 
-        self.siph_H = LabeledInput("Static head (H)", default=3.0, unit="m",
-                                    tooltip="Static head difference driving the siphon flow.")
+        self.siph_H = LabeledInput(
+            "Static head (H)",
+            default=3.0,
+            unit="m",
+            tooltip="Static head difference driving the siphon flow.",
+        )
         self.siph_H.setValue(3.0)
         siph_section.addWidget(self.siph_H)
 
-        self.siph_L = LabeledInput("Pipe length (L)", default=20.0, unit="m",
-                                    tooltip="Total pipe length of the siphon.")
+        self.siph_L = LabeledInput(
+            "Pipe length (L)",
+            default=20.0,
+            unit="m",
+            tooltip="Total pipe length of the siphon.",
+        )
         self.siph_L.setValue(20.0)
         siph_section.addWidget(self.siph_L)
 
-        self.siph_D = LabeledInput("Pipe diameter (D)", default=0.5, unit="m",
-                                    tooltip="Pipe diameter (computed by the algorithm if not given).")
+        self.siph_D = LabeledInput(
+            "Pipe diameter (D)",
+            default=0.5,
+            unit="m",
+            tooltip="Pipe diameter (computed by the algorithm if not given).",
+        )
         self.siph_D.setValue(0.5)
         siph_section.addWidget(self.siph_D)
 
-        self.siph_n = LabeledInput("Manning's n", default=0.013, unit="",
-                                    tooltip="Pipe roughness coefficient.")
+        self.siph_n = LabeledInput(
+            "Manning's n", default=0.013, unit="", tooltip="Pipe roughness coefficient."
+        )
         self.siph_n.setValue(0.013)
         siph_section.addWidget(self.siph_n)
 
         self.btn_siph = QPushButton("🔧  Design Siphon")
-        self.btn_siph.setStyleSheet("QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }")
+        self.btn_siph.setStyleSheet(
+            "QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }"
+        )
         self.btn_siph.clicked.connect(self._on_siphon)
         siph_section.addWidget(self.btn_siph)
 
@@ -188,28 +238,46 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
         brk_section = SectionFrame("Pressure Breaker Design Inputs")
         brk_left_layout.addWidget(brk_section)
 
-        self.brk_Q = LabeledInput("Discharge (Q)", default=5.0, unit="m³/s",
-                                   tooltip="Design discharge through the pressure breaker.")
+        self.brk_Q = LabeledInput(
+            "Discharge (Q)",
+            default=5.0,
+            unit="m³/s",
+            tooltip="Design discharge through the pressure breaker.",
+        )
         self.brk_Q.setValue(5.0)
         brk_section.addWidget(self.brk_Q)
 
-        self.brk_H = LabeledInput("Total head (H_total)", default=3.0, unit="m",
-                                   tooltip="Total head to be dissipated.")
+        self.brk_H = LabeledInput(
+            "Total head (H_total)",
+            default=3.0,
+            unit="m",
+            tooltip="Total head to be dissipated.",
+        )
         self.brk_H.setValue(3.0)
         brk_section.addWidget(self.brk_H)
 
-        self.brk_L = LabeledInput("Total length (L)", default=15.0, unit="m",
-                                   tooltip="Total available length for the breaker system.")
+        self.brk_L = LabeledInput(
+            "Total length (L)",
+            default=15.0,
+            unit="m",
+            tooltip="Total available length for the breaker system.",
+        )
         self.brk_L.setValue(15.0)
         brk_section.addWidget(self.brk_L)
 
-        self.brk_D = LabeledInput("Pipe diameter (D)", default=0.5, unit="m",
-                                   tooltip="Pipe diameter at the inlet.")
+        self.brk_D = LabeledInput(
+            "Pipe diameter (D)",
+            default=0.5,
+            unit="m",
+            tooltip="Pipe diameter at the inlet.",
+        )
         self.brk_D.setValue(0.5)
         brk_section.addWidget(self.brk_D)
 
         self.btn_brk = QPushButton("🔧  Design Optimal Breaker")
-        self.btn_brk.setStyleSheet("QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }")
+        self.btn_brk.setStyleSheet(
+            "QPushButton { background: #1A3A6C; color: white; padding: 8px; font-weight: bold; } QPushButton:hover { background: #2A5A8C; }"
+        )
         self.btn_brk.clicked.connect(self._on_breaker)
         brk_section.addWidget(self.btn_brk)
 
@@ -233,23 +301,33 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
             b = self.gate_b.value()
             if self.gate_type.currentIndex() == 0:  # sluice
                 a = self.gate_a.value()
-                res = self.gate_designer.design_sluice_gate(Q, H_up, H_down, b, max_opening=a)
+                res = self.gate_designer.design_sluice_gate(
+                    Q, H_up, H_down, b, max_opening=a
+                )
                 self.btn_report.set_result(
-                    inputs={'Q': Q, 'H_up': H_up, 'H_down': H_down,
-                            'gate_width': b, 'opening': a},
-                    result=dict(res)
+                    inputs={
+                        "Q": Q,
+                        "H_up": H_up,
+                        "H_down": H_down,
+                        "gate_width": b,
+                        "opening": a,
+                    },
+                    result=dict(res),
                 )
             else:  # radial
                 radius = self.gate_radius.value()
                 res = self.gate_designer.design_radial_gate(Q, H_up, b, radius=radius)
                 self.btn_report.set_result(
-                    inputs={'Q': Q, 'H_up': H_up, 'gate_width': b, 'radius': radius},
-                    result=dict(res)
+                    inputs={"Q": Q, "H_up": H_up, "gate_width": b, "radius": radius},
+                    result=dict(res),
                 )
             self.gate_results.populate(res)
         except Exception as e:
             import traceback
-            QtWidgets.QMessageBox.critical(self, "Error in Gate Design", f"{e}\n\n{traceback.format_exc()}")
+
+            QtWidgets.QMessageBox.critical(
+                self, "Error in Gate Design", f"{e}\n\n{traceback.format_exc()}"
+            )
 
     def _on_siphon(self):
         try:
@@ -262,7 +340,10 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
             self.siph_results.populate(res)
         except Exception as e:
             import traceback
-            QtWidgets.QMessageBox.critical(self, "Error in Siphon Design", f"{e}\n\n{traceback.format_exc()}")
+
+            QtWidgets.QMessageBox.critical(
+                self, "Error in Siphon Design", f"{e}\n\n{traceback.format_exc()}"
+            )
 
     def _on_breaker(self):
         try:
@@ -274,4 +355,7 @@ class StructuresForm(QtWidgets.QMdiSubWindow):
             self.brk_results.populate(res)
         except Exception as e:
             import traceback
-            QtWidgets.QMessageBox.critical(self, "Error in Breaker Design", f"{e}\n\n{traceback.format_exc()}")
+
+            QtWidgets.QMessageBox.critical(
+                self, "Error in Breaker Design", f"{e}\n\n{traceback.format_exc()}"
+            )
