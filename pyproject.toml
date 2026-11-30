@@ -32,3 +32,8 @@ Issues = "https://github.com/darwishdasty-oss/Canals/issues"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["canals*"]
+
+[tool.black]
+target-version = ["py310"]
+[tool.ruff.lint]
+extend-ignore = ["BLE001"]

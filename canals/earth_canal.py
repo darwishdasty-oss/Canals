@@ -280,7 +280,7 @@ class EarthCanalDesigner:
                 # silently replacing the user roughness (bias = 0.025/n - 1,
                 # e.g. +11.11% for n = 0.0225) and shifting the whole design.
                 B = fsolve(
-                    lambda B: (B * y + side_slope * y**2)
+                    lambda B, y=y: (B * y + side_slope * y**2)
                     * (1.0 / n)
                     * (
                         (B * y + side_slope * y**2)
@@ -301,7 +301,7 @@ class EarthCanalDesigner:
                         min_cost = excavation
                         best_solution = (B, y)
 
-            except:
+            except Exception:  # noqa: S112
                 continue
 
         if best_solution:

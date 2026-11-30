@@ -122,7 +122,7 @@ def make_eq_plot(eq_latex, filename, fontsize=14, fig_width=5, fig_height=0.6):
 
 
 def add_equation(eq_latex, fontsize=14, fig_width=5, fig_height=0.55):
-    f = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+    f = tempfile.NamedTemporaryFile(suffix=".png", delete=False)  # noqa: SIM115
     f.close()
     make_eq_plot(eq_latex, f.name, fontsize, fig_width, fig_height)
     img = Image(f.name)

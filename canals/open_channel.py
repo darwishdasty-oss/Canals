@@ -300,7 +300,7 @@ class HydraulicTheories:
                 yc = root_scalar(
                     critical_condition, bracket=[0.01, 10.0], method="bisect"
                 ).root
-            except:
+            except Exception:
                 yc = 1.0  # قيمة افتراضية
 
         Ac = geometry.area(yc)
@@ -344,11 +344,11 @@ class HydraulicTheories:
             yn = root_scalar(
                 manning_function, bracket=[0.01, 20.0], method="bisect"
             ).root
-        except:
+        except Exception:
             # محاولة بطريقة نيوتن إذا فشل التنصيف
             try:
                 yn = fsolve(manning_function, 1.0)[0]
-            except:
+            except Exception:
                 yn = 1.0
 
         return yn
@@ -416,7 +416,7 @@ class HydraulicTheories:
                 water_surface = solution.y[0]
             else:
                 water_surface = np.full(n_points, y_start)
-        except:
+        except Exception:
             water_surface = np.full(n_points, y_start)
 
         # تصنيف منحنى سطح الماء
@@ -609,7 +609,7 @@ class AdvancedChannelDesigner:
                 b_y = optimal_trapezoidal(z)
 
                 # حساب العمق المطلوب
-                def area_function(y):
+                def area_function(y, b_y=b_y, z=z):
                     b = b_y * y
                     A = b * y + z * y**2
                     P = b + 2 * y * np.sqrt(1 + z**2)
@@ -634,7 +634,7 @@ class AdvancedChannelDesigner:
                             "velocity": Q / A,
                             "width_depth_ratio": b_y,
                         }
-                except:
+                except Exception:  # noqa: S112
                     continue
 
             if best_solution:
@@ -911,7 +911,7 @@ class AdvancedChannelDesigner:
             try:
                 Q_calc = self.theories.manning_equation(geometry, n, S, y)["discharge"]
                 discharges.append(Q_calc)
-            except:
+            except Exception:
                 discharges.append(0)
 
         ax2.plot(depths, discharges, "b-", linewidth=2)

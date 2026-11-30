@@ -14,6 +14,7 @@ border and uses the last-known good value.
 """
 
 from __future__ import annotations
+import math
 
 from typing import Any
 
@@ -101,7 +102,7 @@ class NumericLineEdit(QLineEdit):
             v = float(t)
             if not self._allow_negative and v < 0:
                 return None
-            if v != v:  # NaN
+            if math.isnan(v):  # NaN
                 return None
             if v == float("inf") or v == float("-inf"):
                 return None

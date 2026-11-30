@@ -200,7 +200,7 @@ class OpenChannelFlow:
             # البحث عن العمق الحرجي بين 0.01 و 100 متر
             yc = bisect(self.critical_depth_equation, 0.001, 100)
             return yc
-        except:
+        except Exception:
             print("⚠️ تحذير: لم يتم العثور على العمق الحرجي، استخدام قيمة تقديرية")
             return 0.5
 
@@ -226,7 +226,7 @@ class OpenChannelFlow:
         try:
             yn = bisect(self.normal_depth_equation, 0.001, 100)
             return yn
-        except:
+        except Exception:
             print("⚠️ تحذير: لم يتم العثور على العمق المنتظم")
             return None
 
