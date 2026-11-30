@@ -14,8 +14,8 @@ border and uses the last-known good value.
 """
 
 from __future__ import annotations
-import math
 
+import math
 from typing import Any
 
 from PySide6 import QtGui, QtWidgets
